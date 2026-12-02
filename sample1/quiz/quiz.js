@@ -1,0 +1,116 @@
+import { questions } from "./questions.js";
+
+const listPage = document.querySelector("#questions");
+const detailPage = document.querySelector("#question");
+const list = document.querySelector("#question-list");
+const heading = document.querySelector("#question-title");
+const number = document.querySelector("#question-number");
+const frame = document.querySelector("#question-media");
+const cards = new Map();
+let activeId;
+
+function placeholder(question, message) {
+  const artwork = document.createElement("span");
+  artwork.className = "artwork";
+  artwork.dataset.art = question.art;
+  const shape = document.createElement("span");
+  shape.className = "art-shape";
+  shape.setAttribute("aria-hidden", "true");
+  artwork.append(shape);
+  if (message) {
+    const label = document.createElement("span");
+    label.className = "media-label";
+    label.textContent = message;
+    artwork.append(label);
+  }
+  return artwork;
+}
+
+function image(src, alt) {
+  const element = document.createElement("img");
+  element.src = src;
+  element.alt = alt;
+  element.decoding = "async";
+  return element;
+}
+
+function setMedia(container, question, thumbnail = false) {
+  const media = question.media;
+  const previewSrc = media?.type === "video" ? media.poster : media?.src;
+  const src = thumbnail ? previewSrc : media?.src;
+  if (!src) {
+    const label = thumbnail ? (media?.type === "video" ? "動画" : "") : "素材準備中";
+    container.replaceChildren(placeholder(question, label));
+    return;
+  }
+
+  let element;
+  if (media.type === "video" && !thumbnail) {
+    element = document.createElement("video");
+    element.src = src;
+    element.controls = true;
+    element.playsInline = true;
+    element.preload = "metadata";
+    element.setAttribute("aria-label", media.alt || question.title + "の動画");
+    if (media.poster) element.poster = media.poster;
+  } else {
+    element = image(src, thumbnail ? "" : (media.alt || question.title));
+  }
+
+  element.addEventListener("error", () => {
+    if (element.parentElement !== container) return;
+    const label = thumbnail ? "" : "素材を表示できませんでした";
+    container.replaceChildren(placeholder(question, label));
+  }, { once: true });
+  container.replaceChildren(element);
+}
+
+questions.forEach((question, index) => {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.className = "polaroid";
+  link.href = "#" + question.id;
+  const thumbnail = document.createElement("span");
+  thumbnail.className = "media-frame";
+  setMedia(thumbnail, question, true);
+
+  const caption = document.createElement("span");
+  caption.className = "caption";
+  const label = document.createElement("span");
+  label.className = "card-number";
+  label.textContent = String(index + 1).padStart(2, "0");
+  label.setAttribute("aria-hidden", "true");
+  caption.append(label, document.createTextNode(question.title));
+  link.append(thumbnail, caption);
+  item.append(link);
+  list.append(item);
+  cards.set(question.id, link);
+});
+
+function showPage(focus) {
+  const index = questions.findIndex(({ id }) => "#" + id === location.hash);
+  const question = questions[index];
+  frame.querySelector("video")?.pause();
+  if (!question) {
+    detailPage.hidden = true;
+    listPage.hidden = false;
+    frame.replaceChildren();
+    if (focus) (cards.get(activeId) || document.querySelector("#album-title")).focus();
+    activeId = undefined;
+    document.title = "ふたりのクイズアルバム";
+    return;
+  }
+
+  number.textContent = "第" + (index + 1) + "問　" + question.title;
+  heading.textContent = question.prompt;
+  setMedia(frame, question);
+  activeId = question.id;
+  listPage.hidden = true;
+  detailPage.hidden = false;
+  document.title = question.title + "｜ふたりのクイズアルバム";
+  if (focus) heading.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", () => showPage(true));
+showPage(false);

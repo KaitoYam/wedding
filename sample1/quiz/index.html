@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#24493f">
+  <title>ふたりのクイズアルバム</title>
+  <link rel="stylesheet" href="./quiz.css">
+  <script type="module" src="./quiz.js"></script>
+</head>
+<body>
+  <main class="album">
+    <section id="questions" aria-labelledby="album-title">
+      <header class="album-header">
+        <p>かど ＆ わちゃ</p>
+        <h1 id="album-title" tabindex="-1">ふたりの<br>クイズアルバム</h1>
+      </header>
+      <ul id="question-list" class="polaroids" aria-label="問題一覧"></ul>
+      <noscript>問題を表示するには、ブラウザでJavaScriptを有効にしてください。</noscript>
+    </section>
+
+    <section id="question" class="question" aria-labelledby="question-title" hidden>
+      <a class="back" href="#questions">問題一覧へ</a>
+      <p id="question-number" class="question-number"></p>
+      <h2 id="question-title" tabindex="-1"></h2>
+      <div class="polaroid question-polaroid">
+        <div id="question-media" class="media-frame"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
