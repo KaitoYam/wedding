@@ -6,6 +6,8 @@ const list = document.querySelector("#question-list");
 const heading = document.querySelector("#question-title");
 const number = document.querySelector("#question-number");
 const frame = document.querySelector("#question-media");
+const choicesSection = document.querySelector("#question-choices");
+const choicesList = choicesSection.querySelector("ol");
 const cards = new Map();
 let activeId;
 
@@ -104,6 +106,13 @@ function showPage(focus) {
   number.textContent = "第" + (index + 1) + "問　" + question.title;
   heading.textContent = question.prompt;
   setMedia(frame, question);
+  const choices = question.choices ?? [];
+  choicesList.replaceChildren(...choices.map((choice) => {
+    const item = document.createElement("li");
+    item.textContent = choice;
+    return item;
+  }));
+  choicesSection.hidden = choices.length === 0;
   activeId = question.id;
   listPage.hidden = true;
   detailPage.hidden = false;

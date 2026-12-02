@@ -9,7 +9,17 @@ export const questions = [
     title: "ドレス＆タキシード",
     prompt: "ふたりがお色直しで着るドレスとタキシードは、どの組み合わせ？",
     art: "attire",
-    media: null,
+    media: {
+      type: "image",
+      src: "./media/q1-tuxedo-and-dress.png",
+      alt: "お色直しのタキシードとドレスの候補イラスト4組",
+    },
+    choices: [
+      "ライトグレー × ネイビー",
+      "ネイビー × レッド",
+      "ブラック × グリーン",
+      "ディープフォレストグリーン × ブラウン",
+    ],
   },
   {
     id: "q2",
