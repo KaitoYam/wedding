@@ -3,12 +3,14 @@
 // 画像の例 { type: "image", src: "./media/q1.webp", alt: "衣装の候補" }
 // 動画の例 { type: "video", src: "./media/q2.mp4", poster: "./media/q2.webp" }
 // poster は省略可。media が null の場合は素材の位置と大きさを示すイラストを表示する。
+// cardTitle は一覧用の短い見出し。showMediaInThumbnail が false の場合は一覧に既定のイラストを表示する。
 export const questions = [
   {
     id: "q1",
     title: "ドレス＆タキシード",
     prompt: "ふたりがお色直しで着るドレスとタキシードは、どの組み合わせ？",
     art: "attire",
+    showMediaInThumbnail: false,
     media: {
       type: "image",
       src: "./media/q1-tuxedo-and-dress.png",
@@ -24,6 +26,7 @@ export const questions = [
   {
     id: "q2",
     title: "わちゃの行動当て",
+    cardTitle: "次の行動は？",
     prompt: "このとき、わちゃは次に何をした？",
     art: "action",
     media: null,
@@ -31,6 +34,7 @@ export const questions = [
   {
     id: "q3",
     title: "わちゃが怒られた理由",
+    cardTitle: "なぜ怒られた？",
     prompt: "わちゃは、どうして怒られた？",
     art: "reason",
     media: null,
@@ -38,6 +42,7 @@ export const questions = [
   {
     id: "q4",
     title: "シルエット",
+    cardTitle: "だ〜れだ？",
     prompt: "このシルエットは誰？",
     art: "silhouette",
     media: null,
@@ -45,6 +50,7 @@ export const questions = [
   {
     id: "q5",
     title: "わちゃの写真の枚数",
+    cardTitle: "枚数を当てろ！",
     prompt: "かどのスマホに、わちゃの写真は何枚ある？",
     art: "photos",
     media: null,

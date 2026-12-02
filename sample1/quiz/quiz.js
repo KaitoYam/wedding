@@ -1,5 +1,6 @@
 import { questions } from "./questions.js";
 
+const albumTitle = document.title;
 const listPage = document.querySelector("#questions");
 const detailPage = document.querySelector("#question");
 const list = document.querySelector("#question-list");
@@ -37,7 +38,7 @@ function image(src, alt) {
 }
 
 function setMedia(container, question, thumbnail = false) {
-  const media = question.media;
+  const media = thumbnail && question.showMediaInThumbnail === false ? null : question.media;
   const previewSrc = media?.type === "video" ? media.poster : media?.src;
   const src = thumbnail ? previewSrc : media?.src;
   if (!src) {
@@ -82,7 +83,7 @@ questions.forEach((question, index) => {
   label.className = "card-number";
   label.textContent = String(index + 1).padStart(2, "0");
   label.setAttribute("aria-hidden", "true");
-  caption.append(label, document.createTextNode(question.title));
+  caption.append(label, document.createTextNode(question.cardTitle ?? question.title));
   link.append(thumbnail, caption);
   item.append(link);
   list.append(item);
@@ -99,7 +100,7 @@ function showPage(focus) {
     frame.replaceChildren();
     if (focus) (cards.get(activeId) || document.querySelector("#album-title")).focus();
     activeId = undefined;
-    document.title = "ふたりのクイズアルバム";
+    document.title = albumTitle;
     return;
   }
 
@@ -116,7 +117,7 @@ function showPage(focus) {
   activeId = question.id;
   listPage.hidden = true;
   detailPage.hidden = false;
-  document.title = question.title + "｜ふたりのクイズアルバム";
+  document.title = question.title + "｜" + albumTitle;
   if (focus) heading.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
