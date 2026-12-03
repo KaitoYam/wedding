@@ -1,19 +1,20 @@
 :root {
   color-scheme: light;
-  --forest: #24493f;
-  --cream: #fff6df;
-  --gold: #ffdbac;
-  --paper: #fff6e7;
-  --ink: #253c34;
+  --navy: #1a2b46;
+  --title: #f6f7fb;
+  --silver: #c4d4e9;
+  --paper: #f4f7fd;
+  --ink: #233751;
+  --number: #496181;
   font-family: "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
-  color: var(--cream);
-  background: var(--forest);
+  color: var(--title);
+  background: var(--navy);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px; }
+:focus-visible { outline: 3px solid var(--silver); outline-offset: 5px; }
 
 .album {
   width: min(100%, 43rem);
@@ -24,15 +25,17 @@ body { margin: 0; }
 .album-header { padding: 0 .2rem clamp(1.15rem, 5vw, 1.9rem); }
 .album-header p, .question-number {
   margin: 0 0 .55rem;
-  color: var(--gold);
+  color: var(--silver);
   font-size: .9rem;
-  letter-spacing: .12em;
+  letter-spacing: .1em;
 }
 
 h1 {
   margin: 0;
-  font: 650 clamp(1.95rem, 8vw, 3.6rem)/1.18 "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
-  letter-spacing: .035em;
+  font-size: clamp(1.95rem, 8vw, 3.6rem);
+  font-weight: 750;
+  line-height: 1.18;
+  letter-spacing: .018em;
 }
 
 .polaroids {
@@ -48,25 +51,37 @@ h1 {
   display: block;
   height: 100%;
   padding: .4rem;
-  border: 1px solid #ecdbc1;
+  border: 1px solid #d5deee;
   border-radius: .28rem;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 3px 8px #102d2770;
+  box-shadow: 0 3px 8px #111b32a0;
   text-decoration: none;
 }
 
-a.polaroid:hover { background: #ffe8c9; }
+a.polaroid:hover { background: #e8eef8; }
 .caption {
-  display: flex;
-  align-items: baseline;
-  gap: .4rem;
+  display: block;
   padding: .55rem .15rem .3rem;
   font-size: .9rem;
   font-weight: 700;
   line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-.card-number { color: #6e5132; font: italic 1.05rem Georgia, serif; }
+.card-number {
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 5px;
+  min-width: 22px;
+  padding: 3px 4px;
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--number);
+  text-align: center;
+  font: italic .83rem/1 Georgia, serif;
+}
 
 .question { width: min(100%, 37rem); margin-inline: auto; }
 .back {
@@ -74,7 +89,7 @@ a.polaroid:hover { background: #ffe8c9; }
   align-items: center;
   min-height: 2.75rem;
   margin-bottom: .9rem;
-  color: var(--gold);
+  color: var(--silver);
   text-underline-offset: .22em;
 }
 .question-number { letter-spacing: .04em; }
@@ -88,7 +103,7 @@ a.polaroid:hover { background: #ffe8c9; }
 
 .choices { margin-top: 1.4rem; }
 .choices h3 { margin: 0; font-size: 1.125rem; }
-.choices p { margin: .25rem 0 .65rem; color: var(--gold); font-size: .9rem; }
+.choices p { margin: .25rem 0 .65rem; color: var(--silver); font-size: .9rem; }
 .choices ol {
   display: grid;
   gap: .5rem;
@@ -104,7 +119,7 @@ a.polaroid:hover { background: #ffe8c9; }
   line-height: 1.55;
   overflow-wrap: anywhere;
 }
-.choices li::marker { color: #6e5132; font-weight: 750; }
+.choices li::marker { color: var(--number); font-weight: 750; }
 
 .media-frame {
   position: relative;
@@ -113,7 +128,7 @@ a.polaroid:hover { background: #ffe8c9; }
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: .13rem;
-  background: #202a25;
+  background: #192538;
 }
 .media-frame > :is(img, video, .artwork) {
   position: absolute;
@@ -151,8 +166,8 @@ a.polaroid:hover { background: #ffe8c9; }
   bottom: .55rem;
   padding: .22rem .45rem;
   border-radius: .16rem;
-  background: #25362c;
-  color: var(--cream);
+  background: #263b59;
+  color: var(--title);
   font-size: .8rem;
 }
 
@@ -161,7 +176,7 @@ a.polaroid:hover { background: #ffe8c9; }
 [data-art="attire"] .art-shape::before {
   inset: 0 auto 0 0;
   width: 48%;
-  background: var(--cream);
+  background: #fff6df;
   clip-path: polygon(23% 0, 50% 13%, 77% 0, 86% 19%, 67% 41%, 100% 100%, 0 100%, 33% 41%, 14% 19%);
 }
 [data-art="attire"] .art-shape::after {

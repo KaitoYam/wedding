@@ -63,7 +63,7 @@ function setMedia(container, question, thumbnail = false) {
   element.addEventListener("error", () => {
     if (element.parentElement !== container) return;
     const label = thumbnail ? "" : "素材を表示できませんでした";
-    container.replaceChildren(placeholder(question, label));
+    element.replaceWith(placeholder(question, label));
   }, { once: true });
   container.replaceChildren(element);
 }
@@ -77,13 +77,21 @@ questions.forEach((question, index) => {
   thumbnail.className = "media-frame";
   setMedia(thumbnail, question, true);
 
-  const caption = document.createElement("span");
-  caption.className = "caption";
   const label = document.createElement("span");
   label.className = "card-number";
   label.textContent = String(index + 1).padStart(2, "0");
   label.setAttribute("aria-hidden", "true");
-  caption.append(label, document.createTextNode(question.cardTitle ?? question.title));
+  thumbnail.append(label);
+
+  const caption = document.createElement("span");
+  caption.className = "caption";
+  const captionText = question.cardTitle ?? question.title;
+  const breakAfter = captionText.indexOf("＆") + 1;
+  if (breakAfter) {
+    caption.append(captionText.slice(0, breakAfter), document.createElement("wbr"), captionText.slice(breakAfter));
+  } else {
+    caption.textContent = captionText;
+  }
   link.append(thumbnail, caption);
   item.append(link);
   list.append(item);
