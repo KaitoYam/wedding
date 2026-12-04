@@ -122,17 +122,17 @@ function showPage(focus) {
     return;
   }
 
-  const hasIntroduction = Boolean(question.introduction);
-  number.textContent = "第" + (index + 1) + "問" + (hasIntroduction ? "" : "　" + question.title);
-  heading.textContent = hasIntroduction ? question.title : question.prompt;
+  const usesCards = question.choiceLayout === "cards";
+  number.textContent = "第" + (index + 1) + "問" + (usesCards ? "" : "　" + question.title);
+  heading.textContent = usesCards ? question.title : question.prompt;
   introduction.textContent = question.introduction ?? "";
-  introduction.hidden = !hasIntroduction;
-  prompt.textContent = hasIntroduction ? question.prompt : "";
-  prompt.hidden = !hasIntroduction;
+  introduction.hidden = !question.introduction;
+  prompt.textContent = usesCards ? question.prompt : "";
+  prompt.hidden = !usesCards;
   detailPage.dataset.choiceLayout = question.choiceLayout ?? "list";
   choicesCaption.textContent = question.choicesCaption ?? "";
   choicesCaption.hidden = !question.choicesCaption;
-  choicesList.type = question.choiceLayout === "cards" ? "A" : "1";
+  choicesList.type = usesCards ? "A" : "1";
   setMedia(frame, question);
   const choices = question.choices ?? [];
   choicesList.replaceChildren(...choices.map((choice) => {

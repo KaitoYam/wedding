@@ -145,6 +145,7 @@ a.polaroid:hover { background: #e8eef8; }
   list-style: none;
 }
 [data-choice-layout="cards"] .choices li {
+  white-space: pre-line;
   padding: .5rem .7rem .65rem;
   border: 1px solid #d5deee;
   border-radius: .5rem;
