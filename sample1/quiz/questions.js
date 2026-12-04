@@ -16,6 +16,7 @@ export const questions = [
       src: "./media/q1-tuxedo-and-dress.png",
       alt: "お色直しのタキシードとドレスの候補イラスト4組",
     },
+    choicesCaption: "タキシード × ドレス",
     choices: [
       "ライトグレー × ネイビー",
       "ネイビー × レッド",
@@ -25,11 +26,19 @@ export const questions = [
   },
   {
     id: "q2",
-    title: "わちゃの行動当て",
-    cardTitle: "次の行動は？",
-    prompt: "このとき、わちゃは次に何をした？",
+    title: "次の行動は？",
+    introduction: "袋から、いつものごはんをどばーー！\nわたげの目の前で、エサ箱からあふれるくらい、一気に入れてみました。",
+    prompt: "このあと、わたげはどうしたでしょう？",
     art: "action",
-    media: null,
+    showMediaInThumbnail: false,
+    media: {
+      type: "image",
+      src: "./media/q2-chinchilla-preview.jpg",
+      alt: "エサ箱のそばにいるチンチラのイメージ",
+      caption: "動画のイメージ",
+    },
+    choices: ["固まる", "逃げる", "食べる", "ジャンプする"],
+    choiceLayout: "cards",
   },
   {
     id: "q3",

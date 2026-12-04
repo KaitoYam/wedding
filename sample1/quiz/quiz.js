@@ -5,6 +5,9 @@ const listPage = document.querySelector("#questions");
 const detailPage = document.querySelector("#question");
 const list = document.querySelector("#question-list");
 const heading = document.querySelector("#question-title");
+const introduction = document.querySelector("#question-introduction");
+const prompt = document.querySelector("#question-prompt");
+const choicesCaption = document.querySelector("#choices-caption");
 const number = document.querySelector("#question-number");
 const frame = document.querySelector("#question-media");
 const choicesSection = document.querySelector("#question-choices");
@@ -63,9 +66,16 @@ function setMedia(container, question, thumbnail = false) {
   element.addEventListener("error", () => {
     if (element.parentElement !== container) return;
     const label = thumbnail ? "" : "素材を表示できませんでした";
+    container.querySelector(".media-label")?.remove();
     element.replaceWith(placeholder(question, label));
   }, { once: true });
   container.replaceChildren(element);
+  if (!thumbnail && media.caption) {
+    const caption = document.createElement("span");
+    caption.className = "media-label";
+    caption.textContent = media.caption;
+    container.append(caption);
+  }
 }
 
 questions.forEach((question, index) => {
@@ -112,8 +122,17 @@ function showPage(focus) {
     return;
   }
 
-  number.textContent = "第" + (index + 1) + "問　" + question.title;
-  heading.textContent = question.prompt;
+  const hasIntroduction = Boolean(question.introduction);
+  number.textContent = "第" + (index + 1) + "問" + (hasIntroduction ? "" : "　" + question.title);
+  heading.textContent = hasIntroduction ? question.title : question.prompt;
+  introduction.textContent = question.introduction ?? "";
+  introduction.hidden = !hasIntroduction;
+  prompt.textContent = hasIntroduction ? question.prompt : "";
+  prompt.hidden = !hasIntroduction;
+  detailPage.dataset.choiceLayout = question.choiceLayout ?? "list";
+  choicesCaption.textContent = question.choicesCaption ?? "";
+  choicesCaption.hidden = !question.choicesCaption;
+  choicesList.type = question.choiceLayout === "cards" ? "A" : "1";
   setMedia(frame, question);
   const choices = question.choices ?? [];
   choicesList.replaceChildren(...choices.map((choice) => {
