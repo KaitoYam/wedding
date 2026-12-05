@@ -44,7 +44,7 @@ export const questions = [
   {
     id: "q3",
     title: "怒られたわたげ",
-    introduction: "飼い主の新婦にカキカキされてご満悦のわたげちゃん。\nこの後、チンチラのわたげは新婦に怒られます。",
+    introduction: "新婦にカキカキされてご満悦のわーちゃん。\nこの後、チンチラのわたげは新婦に怒られます。",
     prompt: "何をしたでしょう？",
     art: "reason",
     showMediaInThumbnail: false,
