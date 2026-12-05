@@ -42,6 +42,7 @@ function image(src, alt) {
 
 function setMedia(container, question, thumbnail = false) {
   const media = thumbnail && question.showMediaInThumbnail === false ? null : question.media;
+  if (!thumbnail) container.style.aspectRatio = media?.aspectRatio ?? "";
   const previewSrc = media?.type === "video" ? media.poster : media?.src;
   const src = thumbnail ? previewSrc : media?.src;
   if (!src) {
