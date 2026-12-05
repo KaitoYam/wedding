@@ -43,7 +43,7 @@ export const questions = [
   },
   {
     id: "q3",
-    title: "怒られたわたげ",
+    title: "怒られたわたげの謎",
     introduction: "新婦にカキカキされてご満悦のわーちゃん。\nこの後、チンチラのわたげは新婦に怒られます。",
     prompt: "何をしたでしょう？",
     art: "reason",
@@ -62,9 +62,11 @@ export const questions = [
     id: "q4",
     title: "シルエット",
     cardTitle: "だ〜れだ？",
-    prompt: "このシルエットは誰？",
+    prompt: "このシルエット、だーれだ？",
     art: "silhouette",
     media: null,
+    choices: ["新郎", "新婦", "ちんちら", "ミニオン"],
+    choiceLayout: "cards",
   },
   {
     id: "q5",
