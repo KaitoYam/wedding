@@ -60,12 +60,21 @@ export const questions = [
   },
   {
     id: "q4",
-    title: "シルエット",
-    cardTitle: "だ〜れだ？",
-    prompt: "このシルエット、だーれだ？",
-    art: "silhouette",
-    media: null,
-    choices: ["新郎", "新婦", "ちんちら", "ミニオン"],
+    title: "AIが描いたら？",
+    introduction: "AIに「この写真をディズニー風のイラストにして！」とお願いしました。",
+    prompt: "さて、どんな絵ができあがったでしょう？",
+    art: "photos",
+    media: {
+      type: "image",
+      src: "./media/q4-original-photo.jpg",
+      alt: "畳に横になってチンチラと目線を合わせる人の写真",
+    },
+    choices: [
+      "人もチンチラも写真にそっくりなイラストになった",
+      "人がサイになった",
+      "チンチラがパソコンのマウスになった",
+      "人とチンチラが合体して、ひとりのキャラクターになった",
+    ],
     choiceLayout: "cards",
   },
   {
