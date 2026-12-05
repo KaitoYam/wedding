@@ -43,11 +43,13 @@ export const questions = [
   },
   {
     id: "q3",
-    title: "わちゃが怒られた理由",
-    cardTitle: "なぜ怒られた？",
-    prompt: "わちゃは、どうして怒られた？",
+    title: "怒られたわたげ",
+    introduction: "この後、チンチラのわたげは新婦に怒られます。",
+    prompt: "何をしたでしょう？",
     art: "reason",
     media: null,
+    choices: ["カメラをかじる", "おしっこする", "壁をかじる", "エサ皿をひっくり返す"],
+    choiceLayout: "cards",
   },
   {
     id: "q4",
