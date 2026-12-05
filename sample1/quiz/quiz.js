@@ -53,10 +53,16 @@ function setMedia(container, question, thumbnail = false) {
   let element;
   if (media.type === "video" && !thumbnail) {
     element = document.createElement("video");
-    element.src = src;
     element.controls = true;
     element.playsInline = true;
-    element.preload = "metadata";
+    if (media.autoplayLoop) {
+      element.defaultMuted = true;
+      element.muted = true;
+      element.loop = true;
+      element.autoplay = true;
+    }
+    element.preload = media.autoplayLoop ? "auto" : "metadata";
+    element.src = src;
     element.setAttribute("aria-label", media.alt || question.title + "の動画");
     if (media.poster) element.poster = media.poster;
   } else {
