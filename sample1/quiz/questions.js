@@ -45,7 +45,7 @@ export const questions = [
     id: "q3",
     title: "怒られたわたげの謎",
     introduction: "新婦にカキカキされてご満悦のわーちゃん。\nこの後、チンチラのわたげは新婦に怒られます。",
-    prompt: "何をしたでしょう？",
+    prompt: "いったい、何をしたのでしょうか？？",
     art: "reason",
     showMediaInThumbnail: false,
     media: {
