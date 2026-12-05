@@ -69,7 +69,7 @@ export const questions = [
   {
     id: "q5",
     title: "枚数を当てろ！",
-    prompt: "新婦の写真フォルダにあるわーちゃん（ちんちら）の写真は何枚？",
+    prompt: "新婦の写真フォルダにあるわーちゃんの写真は何枚？",
     hint: "わーちゃんをお迎えしたのは2025年2月です！",
     art: "photos",
     showMediaInThumbnail: false,
