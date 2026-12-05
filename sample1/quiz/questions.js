@@ -48,7 +48,7 @@ export const questions = [
     prompt: "何をしたでしょう？",
     art: "reason",
     media: null,
-    choices: ["カメラをかじる", "おしっこする", "壁をかじる", "エサ皿をひっくり返す"],
+    choices: ["カメラをかじる", "おしっこする", "壁をかじる", "新婦の手を噛む"],
     choiceLayout: "cards",
   },
   {
