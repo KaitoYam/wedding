@@ -68,10 +68,19 @@ export const questions = [
   },
   {
     id: "q5",
-    title: "わちゃの写真の枚数",
-    cardTitle: "枚数を当てろ！",
-    prompt: "かどのスマホに、わちゃの写真は何枚ある？",
+    title: "枚数を当てろ！",
+    prompt: "新婦の写真フォルダにあるわーちゃん（ちんちら）の写真は何枚？",
+    hint: "わーちゃんをお迎えしたのは2025年2月です！",
     art: "photos",
-    media: null,
+    showMediaInThumbnail: false,
+    media: {
+      type: "video",
+      src: "./media/q5-camera-roll.mp4",
+      poster: "./media/q5-camera-roll.jpg",
+      alt: "新婦のiPhoneに並ぶわーちゃんの写真",
+      autoplayLoop: true,
+    },
+    choices: ["100枚", "300枚", "500枚", "1000枚"],
+    choiceLayout: "cards",
   },
 ];

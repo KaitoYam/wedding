@@ -129,6 +129,14 @@ a.polaroid:hover { background: #e8eef8; }
   white-space: pre-line;
 }
 #question-prompt { margin: 0 0 1.15rem; font-weight: 700; line-height: 1.5; }
+#question-hint {
+  margin: -.4rem 0 1rem;
+  padding: .55rem .8rem;
+  border-left: 2px solid var(--silver);
+  color: var(--silver);
+  font-size: .9rem;
+  line-height: 1.5;
+}
 [data-choice-layout="cards"] h2 { margin-bottom: .8rem; }
 [data-choice-layout="cards"] .question-polaroid { padding: .32rem; border-radius: .5rem; }
 [data-choice-layout="cards"] .media-frame { border-radius: .28rem; }

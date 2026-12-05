@@ -7,6 +7,7 @@ const list = document.querySelector("#question-list");
 const heading = document.querySelector("#question-title");
 const introduction = document.querySelector("#question-introduction");
 const prompt = document.querySelector("#question-prompt");
+const hint = document.querySelector("#question-hint");
 const choicesCaption = document.querySelector("#choices-caption");
 const number = document.querySelector("#question-number");
 const frame = document.querySelector("#question-media");
@@ -136,6 +137,8 @@ function showPage(focus) {
   introduction.hidden = !question.introduction;
   prompt.textContent = usesCards ? question.prompt : "";
   prompt.hidden = !usesCards;
+  hint.textContent = question.hint ? "ヒント　" + question.hint : "";
+  hint.hidden = !question.hint;
   detailPage.dataset.choiceLayout = question.choiceLayout ?? "list";
   choicesCaption.textContent = question.choicesCaption ?? "";
   choicesCaption.hidden = !question.choicesCaption;
