@@ -61,7 +61,7 @@ export const questions = [
   {
     id: "q4",
     title: "AIが描いたら？",
-    introduction: "AIに「この写真をディズニー風のイラストにして！」とお願いしました。",
+    introduction: "迎えたばかりのわーちゃんと新郎のツーショットです。\nこの写真をAIにディズニー風にしてとお願いしました。",
     prompt: "さて、どんな絵ができあがったでしょう？",
     art: "pencil",
     showMediaInThumbnail: false,
