@@ -14,7 +14,24 @@
 <section><h2>回答受付</h2><dl><div><dt>受付状態</dt><dd id="phase"></dd></div><div><dt>締切日時（日本時間）</dt><dd id="deadline"></dd></div></dl>
 <form id="deadline-form"><label>締切日時を変更（日本時間）<input type="datetime-local" name="deadline" required></label>
 <div class="actions"><button>日時を保存</button><button class="secondary" type="button" id="clear">日時指定を解除</button></div></form>
-<div class="actions"><button id="open">回答受付を開始</button><button id="close" class="danger">今すぐ全問を締め切る</button></div></section>
+<div class="actions"><button id="open">回答受付を開始</button><button id="close" class="danger">今すぐ全問を締め切る</button><button id="reopen" hidden>回答受付を再開</button></div>
+<dialog id="reopen-dialog" aria-labelledby="reopen-title">
+  <form id="reopen-form">
+    <h2 id="reopen-title">回答受付を再開</h2>
+    <p>これまでの回答は引き継がれます。全員が回答を変更できるようになります。</p>
+    <label>再開後の締切
+      <select name="mode">
+        <option value="five-minutes">あと5分</option>
+        <option value="scheduled">新しい締切日時を指定</option>
+        <option value="manual">手動で締め切る</option>
+      </select>
+    </label>
+    <label id="reopen-date-label" hidden>新しい締切日時（日本時間）
+      <input type="datetime-local" name="deadline" required disabled>
+    </label>
+    <div class="actions"><button type="button" class="secondary" id="cancel-reopen">キャンセル</button><button>再開する</button></div>
+  </form>
+</dialog></section>
 <section><h2>現在の回答状況</h2><p id="updated"></p>
 <div class="totals"><div>参加者<strong id="participants"></strong></div><div>全問回答済み<strong id="complete"></strong></div></div>
 <table><caption>各問の回答人数</caption><thead><tr><th>問題</th><th>合計</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody id="counts"></tbody></table></section>

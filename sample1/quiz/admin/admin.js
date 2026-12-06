@@ -7,6 +7,15 @@ let busy = false;
 let revision = 0;
 let deadlineEdited = false;
 let keyEdited = false;
+let closedAtShown;
+const reopenDialog = get("reopen-dialog");
+const reopenForm = get("reopen-form");
+
+function updateReopenDate() {
+  const scheduled = reopenForm.elements.mode.value === "scheduled";
+  get("reopen-date-label").hidden = !scheduled;
+  reopenForm.elements.deadline.disabled = !scheduled;
+}
 for (const [i,q] of questions.entries()) {
   const label = document.createElement("label");
   label.textContent = "第" + (i+1) + "問　" + q.title;
@@ -20,6 +29,8 @@ function signedIn(active) {
   get("login").hidden = active;
   get("dashboard").hidden = !active;
   if (!active) {
+    if (reopenDialog.open) reopenDialog.close();
+    closedAtShown = undefined;
     deadlineEdited = keyEdited = false;
     get("key-form").reset();
     get("password-form").reset();
@@ -39,6 +50,9 @@ function render(data) {
   get("deadline-form").hidden = phase === "closed";
   if (!deadlineEdited) get("deadline-form").elements.deadline.value = deadline ? new Date(deadline+9*3600000).toISOString().slice(0,16) : "";
   get("open").hidden = phase !== "waiting"; get("close").hidden = phase !== "open";
+  if (reopenDialog.open && (phase !== "closed" || closedAtShown !== closedAt)) reopenDialog.close();
+  closedAtShown = closedAt;
+  get("reopen").hidden = phase !== "closed";
   get("participants").textContent = data.participants + "人"; get("complete").textContent = data.complete + "人";
   get("counts").replaceChildren(...questions.map((q,i) => {
     const votes = data.counts[q.id];
@@ -83,9 +97,34 @@ form("deadline-form",async f => {
 get("clear").onclick = () => action(async()=>{ await api("deadline",{deadline:null}); deadlineEdited=false; return "日時指定を解除しました。"; });
 get("open").onclick = () => action(async()=>{ await api("open",{}); return "回答受付を開始しました。"; });
 get("close").onclick = () => {
-  if (confirm("全5問の受付を終了します。締切後は回答や再開ができません。締め切りますか？"))
+  if (confirm("全5問の受付を終了します。再開するまで回答の追加・変更はできません。締め切りますか？"))
     action(async()=>{ await api("close",{}); return "全問を締め切りました。答え合わせを始められます。"; });
 };
+get("reopen").onclick = () => {
+  reopenForm.reset();
+  updateReopenDate();
+  reopenDialog.showModal();
+};
+get("cancel-reopen").onclick = () => reopenDialog.close();
+reopenForm.elements.mode.onchange = updateReopenDate;
+form("reopen-form",async f => {
+  const mode = f.elements.mode.value;
+  const payload = {mode, closedAt:closedAtShown};
+  if (mode === "scheduled") {
+    payload.deadline = Date.parse(f.elements.deadline.value + ":00+09:00");
+    if (!Number.isFinite(payload.deadline) || payload.deadline <= Date.now()) {
+      f.elements.deadline.setCustomValidity("未来の締切日時を指定してください。");
+      f.elements.deadline.reportValidity();
+      f.elements.deadline.setCustomValidity("");
+      return "";
+    }
+  }
+  reopenDialog.close();
+  const summary = await api("reopen",payload);
+  deadlineEdited = false;
+  render(summary);
+  return "これまでの回答を引き継いで、受付を再開しました。";
+});
 form("key-form",async f=>{
   const key = Object.fromEntries(questions.map(q=>[q.id,Number(f.elements[q.id].value)]));
   await api("key",{key}); keyEdited=false; return "全問の正解を保存しました。";

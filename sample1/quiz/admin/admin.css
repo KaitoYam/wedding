@@ -25,3 +25,6 @@ caption { text-align:left; font-weight:600; }
 th,td { border-bottom:1px solid #dde4eb; padding:.45rem .2rem; text-align:center; overflow-wrap:anywhere; }
 th:first-child,td:first-child { text-align:left; }
 #notice:not(:empty) { position:sticky; top:.5rem; z-index:2; background:#f9f3d9; border:1px solid #cbbd86; border-radius:.4rem; padding:.6rem; }
+
+dialog { width:min(26rem,calc(100% - 2rem)); border:1px solid #d6dee7; border-radius:.75rem; padding:1.25rem; color:inherit; }
+dialog::backdrop { background:rgb(20 33 50 / .55); }

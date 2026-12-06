@@ -23,6 +23,9 @@ function json(body, status = 200, cookieValue) {
 }
 const error = (message, status) => json({message}, status);
 const closed = () => error("回答受付は終了しました。", 409);
+function futureDeadline(value) {
+  return Number.isSafeInteger(value) && value > Date.now() && value <= 8640000000000000;
+}
 function validChoice(id, choice) {
   const question = questions.find(q => q.id === id);
   return !!question && Number.isInteger(choice) && choice >= 0 && choice < question.choices.length;
@@ -167,9 +170,26 @@ export class WeddingQuiz extends DurableObject {
       return json(this.summary());
     }
     const event = this.event();
+    if (path === "reopen") {
+      if (event.phase !== "closed" || data.closedAt !== event.closedAt) {
+        return error("受付状態が変わりました。最新の状態を確認してください。",409);
+      }
+      let deadline;
+      switch (data.mode) {
+        case "five-minutes": deadline = Date.now() + 5 * 60000; break;
+        case "manual": deadline = null; break;
+        case "scheduled":
+          if (!futureDeadline(data.deadline)) return error("未来の締切日時を指定してください。",400);
+          deadline = data.deadline;
+          break;
+        default: return error("再開後の締切方法を選んでください。",400);
+      }
+      this.kv.put("event",{phase:"open",deadline});
+      return json(this.summary());
+    }
     if (event.phase === "closed") return closed();
     if (path === "deadline") {
-      if (data.deadline !== null && (!Number.isSafeInteger(data.deadline) || data.deadline <= Date.now() || data.deadline > 8640000000000000)) return error("未来の締切日時を指定してください。",400);
+      if (data.deadline !== null && !futureDeadline(data.deadline)) return error("未来の締切日時を指定してください。",400);
       event.deadline = data.deadline;
     } else if (path === "open" && event.phase === "waiting") {
       if (event.deadline !== null && event.deadline <= Date.now()) return error("締切日時を更新してください。",400);
