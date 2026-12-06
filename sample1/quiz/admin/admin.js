@@ -67,11 +67,17 @@ function render(data) {
     phase, round:data.event.round ?? 0, participants:data.participants,
     answers:Object.values(data.counts).flat().reduce((sum,n)=>sum+n,0)
   };
-  get("reset-ranking").hidden = !data.ranking?.length;
+  get("reset-ranking").hidden = phase !== "closed" || !data.ranking?.length;
   get("recalculate-ranking").hidden = !data.rankingCleared;
   get("ranking-table").hidden = !data.ranking?.length;
-  get("ranking-status").textContent = phase !== "closed" ? "受付を締め切ると順位が確定します。" : !data.ranking ? "全問の正解を登録すると順位が表示されます。" : data.ranking.length ? "全5問・同点は同順位" : "参加者はまだいません。";
-  if (data.rankingCleared) get("ranking-status").textContent = "順位をリセットしました。保存済みの回答から再集計できます。";
+  get("ranking-title").textContent = {waiting:"順位",open:"現在の順位（暫定）",closed:"確定順位"}[phase];
+  let rankingMessage;
+  if (data.rankingCleared) rankingMessage = "順位をリセットしました。保存済みの回答から再集計できます。";
+  else if (phase === "waiting") rankingMessage = "受付開始後、ここに現在の順位が表示されます。";
+  else if (!data.ranking) rankingMessage = "「採点用の正解を設定」で全5問の正解を登録してください。";
+  else if (!data.ranking.length) rankingMessage = "参加者はまだいません。";
+  else rankingMessage = phase === "open" ? "回答途中の方も含め、正解数で5秒ごとに更新します。同点は同順位です。" : "全5問・同点は同順位";
+  get("ranking-status").textContent = rankingMessage;
   get("ranking").replaceChildren(...(data.ranking || []).map(r=>row([r.rank+"位",r.name,r.score+"問"])));
   if (!keyEdited) for (const q of questions) get("key-form").elements[q.id].value = data.key[q.id] ?? "";
   get("updated").textContent = new Date().toLocaleTimeString("ja-JP") + " 更新（5秒ごとに自動更新）";

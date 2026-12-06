@@ -85,7 +85,7 @@ export class WeddingQuiz extends DurableObject {
     }
     const rows = [...results.values()].sort((a,b) => b.score-a.score);
     const rankingCleared = event.phase === "closed" && this.kv.get("rankingClearedAt") === event.closedAt;
-    const ranked = !rankingCleared && event.phase === "closed" && questions.every(q => validChoice(q.id,key[q.id]));
+    const ranked = !rankingCleared && event.phase !== "waiting" && questions.every(q => validChoice(q.id,key[q.id]));
     let rank = 0;
     const ranking = ranked ? rows.map((row,i) => {
       if (!i || rows[i-1].score !== row.score) rank = i+1;

@@ -35,7 +35,7 @@
 <section><h2>現在の回答状況</h2><p id="updated"></p>
 <div class="totals"><div>参加者<strong id="participants"></strong></div><div>全問回答済み<strong id="complete"></strong></div></div>
 <table><caption>各問の回答人数</caption><thead><tr><th>問題</th><th>合計</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody id="counts"></tbody></table></section>
-<section><h2>順位</h2><p id="ranking-status"></p><table id="ranking-table" hidden><thead><tr><th>順位</th><th>参加者</th><th>正解数</th></tr></thead><tbody id="ranking"></tbody></table>
+<section><h2 id="ranking-title">順位</h2><p id="ranking-status"></p><table id="ranking-table" hidden><thead><tr><th>順位</th><th>参加者</th><th>正解数</th></tr></thead><tbody id="ranking"></tbody></table>
 <div class="actions"><button class="secondary" id="reset-ranking" hidden>順位だけをリセット</button><button id="recalculate-ranking" hidden>順位を再集計</button></div></section>
 <section><details id="keys"><summary>採点用の正解を設定</summary><form id="key-form"><div id="key-fields"></div><button>全問の正解を保存</button></form></details></section>
 <section><details><summary>パスワードを変更</summary><form id="password-form"><label>新しいパスワード（12文字以上）<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><label>確認のためもう一度<input name="confirmation" type="password" autocomplete="new-password" required></label><button>変更してログアウト</button></form></details></section>
