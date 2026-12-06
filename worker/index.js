@@ -84,13 +84,14 @@ export class WeddingQuiz extends DurableObject {
       if (key[question] === choice) row.score++;
     }
     const rows = [...results.values()].sort((a,b) => b.score-a.score);
-    const ranked = event.phase === "closed" && questions.every(q => validChoice(q.id,key[q.id]));
+    const rankingCleared = event.phase === "closed" && this.kv.get("rankingClearedAt") === event.closedAt;
+    const ranked = !rankingCleared && event.phase === "closed" && questions.every(q => validChoice(q.id,key[q.id]));
     let rank = 0;
     const ranking = ranked ? rows.map((row,i) => {
       if (!i || rows[i-1].score !== row.score) rank = i+1;
       return {...row, rank};
     }) : null;
-    return {event, key, counts, participants:rows.length, complete:rows.filter(r=>r.answered === questions.length).length, ranking};
+    return {event, key, counts, rankingCleared, participants:rows.length, complete:rows.filter(r=>r.answered === questions.length).length, ranking};
   }
   async fetch(request) {
     const path = new URL(request.url).pathname.slice(ROOT.length);
@@ -116,6 +117,7 @@ export class WeddingQuiz extends DurableObject {
       const event = this.event();
       if (event.phase === "closed") return closed();
       if (event.phase !== "open") return error("受付開始をお待ちください。",409);
+      if ((data.round ?? 0) !== (event.round ?? 0)) return error("受付が新しくなりました。ページを更新してからご参加ください。",409);
       if (path === "join") {
         const name = typeof data.name === "string" && data.name.trim();
         if (!name || name.length > 30) return error("お名前を30文字以内で入力してください。",400);
@@ -170,6 +172,29 @@ export class WeddingQuiz extends DurableObject {
       return json(this.summary());
     }
     const event = this.event();
+    if (path === "reset-ranking" || path === "recalculate-ranking") {
+      if (event.phase !== "closed" || data.closedAt !== event.closedAt) {
+        return error("受付状態が変わりました。最新の順位を確認してください。",409);
+      }
+      if (path === "reset-ranking") this.kv.put("rankingClearedAt",event.closedAt);
+      else this.kv.delete("rankingClearedAt");
+      return json(this.summary());
+    }
+    if (path === "reset-responses") {
+      return this.ctx.storage.transactionSync(() => {
+        const participants = this.sql.exec("SELECT COUNT(*) AS n FROM guests").one().n;
+        const answers = this.sql.exec("SELECT COUNT(*) AS n FROM answers").one().n;
+        if (data.round !== (event.round ?? 0) || data.phase !== event.phase ||
+            data.participants !== participants || data.answers !== answers) {
+          return error("回答状況が変わりました。最新の件数を確認してからもう一度お試しください。",409);
+        }
+        this.sql.exec("DELETE FROM answers");
+        this.sql.exec("DELETE FROM guests");
+        this.kv.delete("rankingClearedAt");
+        this.kv.put("event",{phase:"waiting",deadline:null,round:data.round+1});
+        return json(this.summary());
+      });
+    }
     if (path === "reopen") {
       if (event.phase !== "closed" || data.closedAt !== event.closedAt) {
         return error("受付状態が変わりました。最新の状態を確認してください。",409);
@@ -184,7 +209,8 @@ export class WeddingQuiz extends DurableObject {
           break;
         default: return error("再開後の締切方法を選んでください。",400);
       }
-      this.kv.put("event",{phase:"open",deadline});
+      this.kv.put("event",{phase:"open",deadline,round:event.round ?? 0});
+      this.kv.delete("rankingClearedAt");
       return json(this.summary());
     }
     if (event.phase === "closed") return closed();

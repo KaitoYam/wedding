@@ -31,6 +31,7 @@ async function refreshGuest() {
   try {
     const current = await quizApi("me");
     if (version !== requestVersion) return;
+    if (guest && guest.event.round !== current.event.round) guestMessage.textContent = "";
     guest = current;
     if (guestMessage.dataset.error === "load") { guestMessage.textContent = ""; delete guestMessage.dataset.error; }
     renderGuest();
@@ -48,7 +49,7 @@ async function saveGuest(path, data) {
   guestMessage.textContent = "保存中…";
   renderGuest();
   try {
-    guest = await quizApi(path,data);
+    guest = await quizApi(path,{...data,round:guest?.event.round ?? 0});
     guestMessage.textContent = path === "join" ? "参加しました。選択肢をタップして回答してください。" : "回答を保存しました。";
   } catch (err) {
     guestMessage.textContent = err.message;

@@ -8,6 +8,9 @@ let revision = 0;
 let deadlineEdited = false;
 let keyEdited = false;
 let closedAtShown;
+let responseCounts;
+let resetSnapshot;
+const resetDialog = get("reset-dialog");
 const reopenDialog = get("reopen-dialog");
 const reopenForm = get("reopen-form");
 
@@ -30,6 +33,8 @@ function signedIn(active) {
   get("dashboard").hidden = !active;
   if (!active) {
     if (reopenDialog.open) reopenDialog.close();
+    if (resetDialog.open) resetDialog.close();
+    resetSnapshot = responseCounts = null;
     closedAtShown = undefined;
     deadlineEdited = keyEdited = false;
     get("key-form").reset();
@@ -58,8 +63,15 @@ function render(data) {
     const votes = data.counts[q.id];
     return row(["第" + (i+1) + "問",votes.reduce((a,b)=>a+b,0),...votes]);
   }));
+  responseCounts = {
+    phase, round:data.event.round ?? 0, participants:data.participants,
+    answers:Object.values(data.counts).flat().reduce((sum,n)=>sum+n,0)
+  };
+  get("reset-ranking").hidden = !data.ranking?.length;
+  get("recalculate-ranking").hidden = !data.rankingCleared;
   get("ranking-table").hidden = !data.ranking?.length;
   get("ranking-status").textContent = phase !== "closed" ? "受付を締め切ると順位が確定します。" : !data.ranking ? "全問の正解を登録すると順位が表示されます。" : data.ranking.length ? "全5問・同点は同順位" : "参加者はまだいません。";
+  if (data.rankingCleared) get("ranking-status").textContent = "順位をリセットしました。保存済みの回答から再集計できます。";
   get("ranking").replaceChildren(...(data.ranking || []).map(r=>row([r.rank+"位",r.name,r.score+"問"])));
   if (!keyEdited) for (const q of questions) get("key-form").elements[q.id].value = data.key[q.id] ?? "";
   get("updated").textContent = new Date().toLocaleTimeString("ja-JP") + " 更新（5秒ごとに自動更新）";
@@ -125,6 +137,34 @@ form("reopen-form",async f => {
   render(summary);
   return "これまでの回答を引き継いで、受付を再開しました。";
 });
+get("reset-ranking").onclick = () => {
+  if (confirm("順位だけをリセットしますか？ 参加者・回答・正解は保存され、いつでも再集計できます。")) {
+    action(async () => {
+      render(await api("reset-ranking",{closedAt:closedAtShown}));
+      return "順位をリセットしました。";
+    });
+  }
+};
+get("recalculate-ranking").onclick = () => action(async () => {
+  render(await api("recalculate-ranking",{closedAt:closedAtShown}));
+  return "保存済みの回答から順位を再集計しました。";
+});
+get("reset-responses").onclick = () => {
+  resetSnapshot = {...responseCounts};
+  get("reset-counts").textContent = "参加登録 " + resetSnapshot.participants + "人分、回答 " + resetSnapshot.answers + "件、および順位を消去します。";
+  resetDialog.showModal();
+};
+get("cancel-reset").onclick = () => resetDialog.close();
+get("confirm-reset").onclick = () => {
+  const target = resetSnapshot;
+  resetDialog.close();
+  action(async () => {
+    const summary = await api("reset-responses",target);
+    deadlineEdited = false;
+    render(summary);
+    return "回答状況をリセットし、受付開始前に戻しました。";
+  });
+};
 form("key-form",async f=>{
   const key = Object.fromEntries(questions.map(q=>[q.id,Number(f.elements[q.id].value)]));
   await api("key",{key}); keyEdited=false; return "全問の正解を保存しました。";
