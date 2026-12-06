@@ -55,7 +55,7 @@ export const questions = [
       aspectRatio: "9 / 16",
       autoplayLoop: true,
     },
-    choices: ["カメラをかじる", "おしっこする", "壁をかじる", "新婦の手を噛む"],
+    choices: ["カメラをかじる", "おしっこする", "家具をかじる", "新婦の手を噛む"],
     choiceLayout: "cards",
   },
   {
