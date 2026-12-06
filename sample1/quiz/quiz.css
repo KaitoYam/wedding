@@ -102,6 +102,18 @@ a.polaroid:hover { background: #e8eef8; }
 .question-polaroid { height: auto; padding: .55rem; }
 
 .choices { margin-top: 1.4rem; }
+.question-next {
+  display: grid;
+  place-items: center;
+  min-height: 2.9rem;
+  margin-top: 1rem;
+  border: 1px solid var(--silver);
+  border-radius: .5rem;
+  color: var(--title);
+  font-weight: 650;
+  text-decoration: none;
+}
+.question-next:hover { background: #2b4160; }
 .choices h3 { margin: 0; font-size: 1.125rem; }
 .choices p { margin: .25rem 0 .65rem; color: var(--silver); font-size: .9rem; }
 .choices ol {

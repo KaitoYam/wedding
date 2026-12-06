@@ -73,6 +73,7 @@ const number = document.querySelector("#question-number");
 const frame = document.querySelector("#question-media");
 const choicesSection = document.querySelector("#question-choices");
 const choicesList = choicesSection.querySelector("ol");
+const nextLink = document.querySelector("#question-next");
 const cards = new Map();
 let activeId;
 
@@ -219,6 +220,9 @@ function showPage(focus) {
     return item;
   }));
   choicesSection.hidden = choices.length === 0;
+  const nextQuestion = questions[index + 1];
+  nextLink.href = nextQuestion ? "#" + nextQuestion.id : "#questions";
+  nextLink.textContent = nextQuestion ? "次の問題へ" : "問題一覧へ戻る";
   activeId = question.id;
   renderGuest();
   listPage.hidden = true;
