@@ -63,7 +63,8 @@ export const questions = [
     title: "AIが描いたら？",
     introduction: "AIに「この写真をディズニー風のイラストにして！」とお願いしました。",
     prompt: "さて、どんな絵ができあがったでしょう？",
-    art: "photos",
+    art: "pencil",
+    showMediaInThumbnail: false,
     media: {
       type: "image",
       src: "./media/q4-original-photo.jpg",
