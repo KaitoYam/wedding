@@ -160,7 +160,7 @@ a.polaroid:hover { background: #e8eef8; }
   background: var(--paper);
 }
 [data-choice-layout="cards"] .choices li::before {
-  content: counter(list-item, upper-alpha);
+  content: attr(data-letter);
   display: block;
   margin-bottom: .25rem;
   color: var(--number);

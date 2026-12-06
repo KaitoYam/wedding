@@ -211,7 +211,9 @@ function showPage(focus) {
     button.type = "button";
     button.value = String(index);
     button.textContent = choice;
-    button.setAttribute("aria-label", String.fromCharCode(65 + index) + " " + choice);
+    const letter = String.fromCharCode(65 + index);
+    item.dataset.letter = letter;
+    button.setAttribute("aria-label", letter + " " + choice);
     button.addEventListener("click", () => saveGuest("answer",{question:question.id, choice:index}));
     item.append(button);
     return item;
