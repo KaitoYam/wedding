@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#1a2b46">
+<title>新郎新婦の管理画面｜クイズアルバム</title>
+<link rel="stylesheet" href="/quiz/admin/admin.css"><script type="module" src="/quiz/admin/admin.js"></script>
+</head>
+<body><main>
+<header><a href="/quiz/">クイズアルバムへ</a><h1>新郎新婦の管理画面</h1></header>
+<p id="notice" role="status"></p>
+<section id="login" hidden><h2>ログイン</h2><form id="login-form"><label>おふたりのパスワード<input name="password" type="password" autocomplete="current-password" required></label><button>ログインする</button></form></section>
+<div id="dashboard" hidden>
+<section><h2>回答受付</h2><dl><div><dt>受付状態</dt><dd id="phase"></dd></div><div><dt>締切日時（日本時間）</dt><dd id="deadline"></dd></div></dl>
+<form id="deadline-form"><label>締切日時を変更（日本時間）<input type="datetime-local" name="deadline" required></label>
+<div class="actions"><button>日時を保存</button><button class="secondary" type="button" id="clear">日時指定を解除</button></div></form>
+<div class="actions"><button id="open">回答受付を開始</button><button id="close" class="danger">今すぐ全問を締め切る</button></div></section>
+<section><h2>現在の回答状況</h2><p id="updated"></p>
+<div class="totals"><div>参加者<strong id="participants"></strong></div><div>全問回答済み<strong id="complete"></strong></div></div>
+<table><caption>各問の回答人数</caption><thead><tr><th>問題</th><th>合計</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody id="counts"></tbody></table></section>
+<section><h2>順位</h2><p id="ranking-status"></p><table id="ranking-table" hidden><thead><tr><th>順位</th><th>参加者</th><th>正解数</th></tr></thead><tbody id="ranking"></tbody></table></section>
+<section><details id="keys"><summary>採点用の正解を設定</summary><form id="key-form"><div id="key-fields"></div><button>全問の正解を保存</button></form></details></section>
+<section><details><summary>パスワードを変更</summary><form id="password-form"><label>新しいパスワード（12文字以上）<input name="password" type="password" minlength="12" maxlength="256" autocomplete="new-password" required></label><label>確認のためもう一度<input name="confirmation" type="password" autocomplete="new-password" required></label><button>変更してログアウト</button></form></details></section>
+<button class="secondary" id="logout">ログアウト</button>
+</div></main></body></html>

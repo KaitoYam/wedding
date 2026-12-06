@@ -1,5 +1,64 @@
 import { questions } from "./questions.js";
 
+import { quizApi, japanTime } from "./api.js";
+
+const join = document.querySelector("#guest-join");
+const guestMessage = document.querySelector("#guest-message");
+let guest;
+let saving = false;
+let requestVersion = 0;
+
+function renderGuest() {
+  const phase = guest?.event.phase;
+  const open = phase === "open";
+  const status = {waiting:"受付開始前", open:"回答受付中", closed:"受付終了"}[phase] || "受付状況を確認中";
+  const details = [status];
+  if (open && guest.event.deadline) details.push("締切 " + japanTime(guest.event.deadline));
+  if (guest?.name) details.push(guest.name + "さん　" + Object.keys(guest.answers).length + " / " + questions.length + "問回答済み");
+  document.querySelector("#guest-status").textContent = details.join("　·　");
+  join.hidden = !open || !!guest?.name;
+  join.querySelector("button").disabled = saving;
+  for (const button of choicesList.querySelectorAll("button")) {
+    const selected = guest?.answers[activeId] === Number(button.value);
+    button.disabled = saving || !open || !guest.name;
+    button.setAttribute("aria-pressed",String(selected));
+    button.closest("li").classList.toggle("answered", selected);
+  }
+}
+async function refreshGuest() {
+  if (saving || document.hidden) return;
+  const version = ++requestVersion;
+  try {
+    const current = await quizApi("me");
+    if (version !== requestVersion) return;
+    guest = current;
+    if (guestMessage.dataset.error === "load") { guestMessage.textContent = ""; delete guestMessage.dataset.error; }
+    renderGuest();
+  } catch (err) {
+    if (version !== requestVersion) return;
+    guestMessage.dataset.error = "load";
+    guestMessage.textContent = err.message;
+  }
+}
+async function saveGuest(path, data) {
+  if (saving) return;
+  saving = true;
+  ++requestVersion;
+  delete guestMessage.dataset.error;
+  guestMessage.textContent = "保存中…";
+  renderGuest();
+  try {
+    guest = await quizApi(path,data);
+    guestMessage.textContent = path === "join" ? "参加しました。選択肢をタップして回答してください。" : "回答を保存しました。";
+  } catch (err) {
+    guestMessage.textContent = err.message;
+    try { guest = await quizApi("me"); } catch {}
+  } finally { saving = false; renderGuest(); }
+}
+join.addEventListener("submit",e => {
+  e.preventDefault();
+  saveGuest("join",{name:document.querySelector("#guest-name").value.trim()});
+});
 const albumTitle = document.title;
 const listPage = document.querySelector("#questions");
 const detailPage = document.querySelector("#question");
@@ -145,13 +204,20 @@ function showPage(focus) {
   choicesList.type = usesCards ? "A" : "1";
   setMedia(frame, question);
   const choices = question.choices ?? [];
-  choicesList.replaceChildren(...choices.map((choice) => {
+  choicesList.replaceChildren(...choices.map((choice, index) => {
     const item = document.createElement("li");
-    item.textContent = choice;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.value = String(index);
+    button.textContent = choice;
+    button.setAttribute("aria-label", String.fromCharCode(65 + index) + " " + choice);
+    button.addEventListener("click", () => saveGuest("answer",{question:question.id, choice:index}));
+    item.append(button);
     return item;
   }));
   choicesSection.hidden = choices.length === 0;
   activeId = question.id;
+  renderGuest();
   listPage.hidden = true;
   detailPage.hidden = false;
   document.title = question.title + "｜" + albumTitle;
@@ -161,3 +227,8 @@ function showPage(focus) {
 
 window.addEventListener("hashchange", () => showPage(true));
 showPage(false);
+renderGuest();
+refreshGuest();
+setInterval(refreshGuest, 8000);
+document.addEventListener("visibilitychange", refreshGuest);
+window.addEventListener("pageshow", e => { if (e.persisted) refreshGuest(); });
