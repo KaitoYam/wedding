@@ -92,7 +92,7 @@ export const questions = [
       alt: "新婦のiPhoneに並ぶわーちゃんの写真",
       autoplayLoop: true,
     },
-    choices: ["100枚", "300枚", "500枚", "1000枚"],
+    choices: ["100枚", "300枚", "600枚", "1000枚"],
     choiceLayout: "cards",
   },
 ];
