@@ -7,6 +7,7 @@ const guestMessage = document.querySelector("#guest-message");
 let guest;
 let saving = false;
 let requestVersion = 0;
+let pendingRefresh;
 
 function renderGuest() {
   const phase = guest?.event.phase;
@@ -26,8 +27,9 @@ function renderGuest() {
   }
 }
 async function refreshGuest() {
-  if (saving || document.hidden) return;
-  const version = ++requestVersion;
+  if (saving || document.hidden || pendingRefresh === requestVersion) return;
+  const version = requestVersion;
+  pendingRefresh = version;
   try {
     const current = await quizApi("me");
     if (version !== requestVersion) return;
@@ -39,6 +41,8 @@ async function refreshGuest() {
     if (version !== requestVersion) return;
     guestMessage.dataset.error = "load";
     guestMessage.textContent = err.message;
+  } finally {
+    if (pendingRefresh === version) pendingRefresh = undefined;
   }
 }
 async function saveGuest(path, data) {

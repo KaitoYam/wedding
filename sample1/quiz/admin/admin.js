@@ -5,6 +5,7 @@ const api = (path,data) => quizApi("admin/" + path,data);
 const notice = get("notice");
 let busy = false;
 let revision = 0;
+let pendingRefresh;
 let deadlineEdited = false;
 let keyEdited = false;
 let closedAtShown;
@@ -83,13 +84,16 @@ function render(data) {
   get("updated").textContent = new Date().toLocaleTimeString("ja-JP") + " 更新（5秒ごとに自動更新）";
 }
 async function refresh() {
-  if (busy || document.hidden) return;
-  const id = ++revision;
+  if (busy || document.hidden || pendingRefresh === revision) return;
+  const id = revision;
+  pendingRefresh = id;
   try { const data = await api("summary"); if (id === revision) { render(data); if (notice.dataset.refresh) {notice.textContent=""; delete notice.dataset.refresh;} } }
   catch (err) {
     if (id !== revision) return;
     if (err.status === 401) signedIn(false);
     else { notice.textContent = err.message; notice.dataset.refresh = "1"; }
+  } finally {
+    if (pendingRefresh === id) pendingRefresh = undefined;
   }
 }
 async function action(work) {

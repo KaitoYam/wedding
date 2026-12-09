@@ -1,13 +1,27 @@
 export async function quizApi(path, data) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
   let response;
+  let body;
   try {
-    response = await fetch("/api/quiz/" + path, data === undefined ? {cache:"no-store"} : {
-      method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data), cache:"no-store"
-    });
-  } catch { throw new Error("通信できません。接続を確認してもう一度お試しください。"); }
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
-    const err = new Error(body.message || "読み込めませんでした。もう一度お試しください。");
+    const options = {cache: "no-store", signal: controller.signal};
+    if (data !== undefined) {
+      options.method = "POST";
+      options.headers = {"Content-Type": "application/json"};
+      options.body = JSON.stringify(data);
+    }
+    response = await fetch("/api/quiz/" + path, options);
+    if (response.headers.get("content-type")?.includes("application/json")) {
+      body = await response.json();
+    }
+  } catch {
+    if (data !== undefined) throw new Error("通信が途切れました。処理結果を画面で確認してください。");
+    throw new Error("通信できません。接続を確認してもう一度お試しください。");
+  } finally {
+    clearTimeout(timeout);
+  }
+  if (!response.ok || !body) {
+    const err = new Error(body?.message || "読み込めませんでした。もう一度お試しください。");
     err.status = response.status;
     throw err;
   }
