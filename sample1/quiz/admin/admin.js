@@ -79,7 +79,7 @@ function render(data) {
   else if (!data.ranking.length) rankingMessage = "参加者はまだいません。";
   else rankingMessage = phase === "open" ? "回答途中の方も含め、正解数で5秒ごとに更新します。同点は同順位です。" : "全5問・同点は同順位";
   get("ranking-status").textContent = rankingMessage;
-  get("ranking").replaceChildren(...(data.ranking || []).map(r=>row([r.rank+"位",r.name,r.score+"問"])));
+  get("ranking").replaceChildren(...(data.ranking || []).map(r=>row([r.rank+"位",r.name,r.score+"問",r.answered+" / "+questions.length])));
   if (!keyEdited) for (const q of questions) get("key-form").elements[q.id].value = data.key[q.id] ?? "";
   get("updated").textContent = new Date().toLocaleTimeString("ja-JP") + " 更新（5秒ごとに自動更新）";
 }

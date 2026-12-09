@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { initialFingerprint } from "./initial-password.js";
 import { questions } from "../sample1/quiz/questions.js";
+import { rankByScore } from "../sample1/quiz/ranking.js";
 
 const ROOT = "/api/quiz/";
 const ADMIN = "__Host-wedding-admin";
@@ -83,14 +84,10 @@ export class WeddingQuiz extends DurableObject {
       row.answered++;
       if (key[question] === choice) row.score++;
     }
-    const rows = [...results.values()].sort((a,b) => b.score-a.score);
+    const rows = [...results.values()];
     const rankingCleared = event.phase === "closed" && this.kv.get("rankingClearedAt") === event.closedAt;
     const ranked = !rankingCleared && event.phase !== "waiting" && questions.every(q => validChoice(q.id,key[q.id]));
-    let rank = 0;
-    const ranking = ranked ? rows.map((row,i) => {
-      if (!i || rows[i-1].score !== row.score) rank = i+1;
-      return {...row, rank};
-    }) : null;
+    const ranking = ranked ? rankByScore(rows) : null;
     return {event, key, counts, rankingCleared, participants:rows.length, complete:rows.filter(r=>r.answered === questions.length).length, ranking};
   }
   async fetch(request) {
